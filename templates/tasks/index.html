@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}MathCalc Web — вычисления и визуализация{% endblock %}
+
+{% block content %}
+<section class="hero card">
+  <h1>MathCalc Web</h1>
+  <p class="lead">
+    Веб-сервис для решения типовых математических задач через формы:
+    пошаговые решения, автоматическая визуализация и история расчётов.
+  </p>
+  <ul class="hero-features">
+    <li>Пошаговое решение с подстановкой чисел</li>
+    <li>Графики и чертежи, построенные автоматически</li>
+    <li>История вычислений: можно открыть любой расчёт заново</li>
+  </ul>
+</section>
+
+<h2 class="section-title">Выберите тип задачи</h2>
+<section class="task-grid">
+  <a class="task-card card" href="{% url 'tasks:quadratic' %}">
+    <div class="task-icon">x&sup2;</div>
+    <h3>Квадратное уравнение</h3>
+    <p>Решение уравнения a&middot;x&sup2; + b&middot;x + c = 0: дискриминант, корни,
+       вершина параболы и график функции.</p>
+    <span class="task-action">Открыть задачу &rarr;</span>
+  </a>
+  <a class="task-card card" href="{% url 'tasks:formula' %}">
+    <div class="task-icon">&radic;</div>
+    <h3>Калькулятор формул</h3>
+    <p>Формулы геометрии, физики и финансов: площадь и периметр фигур,
+       закон Ома, проценты, скидки и НДС &mdash; с чертежами и графиками.</p>
+    <span class="task-action">Открыть задачу &rarr;</span>
+  </a>
+</section>
+
+<section class="history-link card">
+  <div>
+    <h3>История вычислений</h3>
+    <p>Все сохранённые расчёты: дата и время, тип задачи, входные данные.
+       Запись можно открыть заново или удалить.</p>
+  </div>
+  <a class="btn btn-outline" href="{% url 'tasks:history' %}">Перейти к истории</a>
+</section>
+{% endblock %}

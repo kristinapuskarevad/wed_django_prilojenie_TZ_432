@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Квадратное уравнение — MathCalc Web{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Квадратное уравнение</h1>
+<p class="page-subtitle">
+  Решение уравнения a&middot;x&sup2; + b&middot;x + c = 0: дискриминант, корни,
+  вершина параболы и график.
+</p>
+
+{% if loaded %}
+  <div class="notice">
+    Данные загружены из истории: запись от {{ loaded.created_at|date:"d.m.Y H:i" }}.
+  </div>
+{% endif %}
+
+<div class="workspace">
+  <form class="panel form-panel" method="post" novalidate>
+    <h2 class="panel-title">Форма ввода</h2>
+    <p class="panel-hint">Введите коэффициенты уравнения</p>
+    <div class="formula-display">a&middot;x&sup2; + b&middot;x + c = 0</div>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-field {% if field.errors %}has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+          <span class="field-error">{{ error }}</span>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Вычислить</button>
+  </form>
+
+  <div class="workspace-column">
+    <section class="panel">
+      <h2 class="panel-title">Текстовый результат</h2>
+      <p class="panel-hint">Дискриминант, корни и вершина параболы</p>
+      {% if result %}
+        {% with s=result.solution %}
+        <div class="result-headline">{{ s.headline }}</div>
+        <dl class="result-facts">
+          <div><dt>Уравнение</dt><dd>{{ result.equation_display }}</dd></div>
+          <div><dt>Дискриминант</dt><dd>D = {{ result.d_display }}</dd></div>
+          <div><dt>Вершина параболы</dt><dd>{{ result.vertex_display }}</dd></div>
+        </dl>
+        <h3 class="steps-title">Пошаговое решение</h3>
+        <ol class="steps">
+          {% for step in s.steps %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+        {% endwith %}
+      {% else %}
+        <p class="empty-state">Заполните форму и нажмите «Вычислить» &mdash; здесь появится решение.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">График</h2>
+      <p class="panel-hint">Парабола с отмеченными корнями и вершиной</p>
+      {% if result %}
+        <div class="chart">{{ result.svg|safe }}</div>
+      {% else %}
+        <p class="empty-state">График параболы появится после вычисления.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

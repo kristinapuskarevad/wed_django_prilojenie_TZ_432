@@ -1,0 +1,43 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MathCalc Web{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="{% url 'tasks:index' %}">
+      <span class="logo-mark">&sum;</span>
+      <span class="logo-text">MathCalc <em>Web</em></span>
+    </a>
+    <nav class="site-nav" aria-label="Основная навигация">
+      <a href="{% url 'tasks:index' %}" {% if request.resolver_match.url_name == 'index' %}class="active"{% endif %}>Главная</a>
+      <a href="{% url 'tasks:quadratic' %}" {% if request.resolver_match.url_name == 'quadratic' %}class="active"{% endif %}>Квадратное уравнение</a>
+      <a href="{% url 'tasks:formula' %}" {% if request.resolver_match.url_name == 'formula' %}class="active"{% endif %}>Калькулятор формул</a>
+      <a href="{% url 'tasks:history' %}" {% if request.resolver_match.url_name == 'history' %}class="active"{% endif %}>История</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container main-content">
+  {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+        <div class="message message-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p>MathCalc Web &mdash; веб-сервис для математических вычислений и визуализации данных</p>
+  </div>
+</footer>
+</body>
+</html>

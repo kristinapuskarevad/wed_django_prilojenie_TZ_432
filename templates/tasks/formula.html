@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Калькулятор формул — MathCalc Web{% endblock %}
+
+{% block content %}
+<h1 class="page-title">Калькулятор формул</h1>
+<p class="page-subtitle">
+  Выберите категорию и формулу, введите данные &mdash; получите пошаговое
+  решение, итоговое значение и визуализацию.
+</p>
+
+{% if loaded %}
+  <div class="notice">
+    Данные загружены из истории: запись от {{ loaded.created_at|date:"d.m.Y H:i" }}.
+  </div>
+{% endif %}
+
+<nav class="category-tabs" aria-label="Категории формул">
+  {% for key, title in categories.items %}
+    <a href="{% url 'tasks:formula' %}?category={{ key }}"
+       class="category-tab {% if key == category %}active{% endif %}">{{ title }}</a>
+  {% endfor %}
+</nav>
+
+<div class="selector card">
+  <form method="get" class="selector-form">
+    <input type="hidden" name="category" value="{{ category }}">
+    <div class="selector-field">
+      <label for="formula-select">Формула</label>
+      <select id="formula-select" name="formula" class="select" onchange="this.form.submit()">
+        {% for f in category_formulas %}
+          <option value="{{ f.id }}" {% if f.id == formula.id %}selected{% endif %}>{{ f.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <noscript><button type="submit" class="btn btn-outline">Показать</button></noscript>
+  </form>
+  <div class="formula-display">{{ formula.formula_text }}</div>
+</div>
+
+<div class="workspace">
+  <form class="panel form-panel" method="post" novalidate>
+    <h2 class="panel-title">Форма ввода</h2>
+    <p class="panel-hint">{{ formula.name }}</p>
+    <div class="formula-display">{{ formula.formula_text }}</div>
+    {% csrf_token %}
+    <input type="hidden" name="formula" value="{{ formula.id }}">
+    {% for field in form %}
+      <div class="form-field {% if field.errors %}has-error{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}
+          <span class="field-error">{{ error }}</span>
+        {% endfor %}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Вычислить</button>
+  </form>
+
+  <div class="workspace-column">
+    <section class="panel">
+      <h2 class="panel-title">Текстовый результат</h2>
+      <p class="panel-hint">Подстановка чисел и пошаговое решение</p>
+      {% if result %}
+        <div class="result-headline">{{ result.results|first }}</div>
+        <h3 class="steps-title">Пошаговое решение</h3>
+        <ol class="steps">
+          {% for step in result.steps %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+        <h3 class="steps-title">Итог</h3>
+        <ul class="results">
+          {% for item in result.results %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty-state">Заполните форму и нажмите «Вычислить» &mdash; здесь появится решение.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Визуализация</h2>
+      <p class="panel-hint">{% if result %}{{ result.chart.title }}{% else %}Чертёж или график{% endif %}</p>
+      {% if result %}
+        <div class="chart">{{ result.svg|safe }}</div>
+      {% else %}
+        <p class="empty-state">Чертёж фигуры или график зависимости появится после вычисления.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

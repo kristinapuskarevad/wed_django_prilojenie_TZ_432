@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}История вычислений — MathCalc Web{% endblock %}
+
+{% block content %}
+<h1 class="page-title">История вычислений</h1>
+<p class="page-subtitle">
+  Сохранённые расчёты: дата и время, тип задачи и входные данные.
+  «Открыть» загружает данные обратно в форму, «Удалить» убирает запись.
+</p>
+
+{% if records %}
+<section class="panel">
+  <table class="history-table">
+    <thead>
+      <tr>
+        <th>Дата и время</th>
+        <th>Тип задачи</th>
+        <th>Сводка входных данных</th>
+        <th class="th-actions">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+        <tr>
+          <td class="td-date">{{ record.created_at|date:"d.m.Y H:i" }}</td>
+          <td>
+            <span class="badge badge-{{ record.task_type }}">{{ record.get_task_type_display }}</span>
+            {% if record.category %}
+              <span class="badge badge-soft">{{ record.get_category_display }}</span>
+            {% endif %}
+          </td>
+          <td>{{ record.summary }}</td>
+          <td class="td-actions">
+            {% if record.task_type == "quadratic" %}
+              <a class="btn btn-small btn-outline" href="{% url 'tasks:quadratic' %}?load={{ record.pk }}">Открыть</a>
+            {% else %}
+              <a class="btn btn-small btn-outline" href="{% url 'tasks:formula' %}?load={{ record.pk }}">Открыть</a>
+            {% endif %}
+            <form method="post" action="{% url 'tasks:history-delete' record.pk %}" class="inline-form"
+                  onsubmit="return confirm('Удалить эту запись?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-small btn-danger">Удалить</button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% else %}
+<section class="panel">
+  <p class="empty-state">
+    История пуста. Выполните расчёт на странице
+    <a href="{% url 'tasks:quadratic' %}">квадратного уравнения</a> или в
+    <a href="{% url 'tasks:formula' %}">калькуляторе формул</a> &mdash; и он появится здесь.
+  </p>
+</section>
+{% endif %}
+{% endblock %}
